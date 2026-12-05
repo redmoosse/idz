@@ -1,0 +1,274 @@
+{
+  "auth": {
+    "bearer": [
+      {
+        "key": "token",
+        "type": "string",
+        "value": "{{auth_secret_0p95}}"
+      }
+    ],
+    "type": "bearer"
+  },
+  "info": {
+    "_exporter_id": "34730434",
+    "_postman_id": "5a5bb74a-a177-41e8-a6d5-75b01eb87078",
+    "name": "Test API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус відповіді 201 Created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "const jsonData = pm.response.json();",
+              "",
+              "pm.test(\"Відповідь містить ID та коректні поля\", function () {",
+              "    pm.expect(jsonData).to.have.property(\"id\");",
+              "    pm.expect(jsonData.name).to.eql(\"Максим Максименко\");",
+              "    pm.expect(jsonData.status).to.eql(\"active\");",
+              "});",
+              "",
+              "// Зберігаємо ID створеного користувача у змінну колекції для наступних запитів",
+              "pm.collectionVariables.set(\"userId\", jsonData.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "name": "1. POST Create UserPOST",
+      "request": {
+        "body": {
+          "mode": "raw",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "raw": "{\r\n  \"name\": \"Максим Максименко\",\r\n  \"gender\": \"male\",\r\n  \"email\": \"maksimenko_{{$timestamp}}@example.com\",\r\n  \"status\": \"active\"\r\n}"
+        },
+        "header": [],
+        "method": "POST",
+        "url": {
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users"
+          ],
+          "raw": "{{baseUrl}}/users"
+        }
+      },
+      "response": []
+    },
+    {
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус відповіді 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Отримано непорожній масив користувачів\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an(\"array\").that.is.not.empty;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "name": "2. GET All Users",
+      "request": {
+        "body": {
+          "mode": "raw",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "raw": ""
+        },
+        "header": [],
+        "method": "GET",
+        "url": {
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users"
+          ],
+          "raw": "{{baseUrl}}/users"
+        }
+      },
+      "response": []
+    },
+    {
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус відповіді 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"ID у відповіді збігається зі збереженим userId\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    const expectedId = pm.collectionVariables.get(\"userId\");",
+              "    pm.expect(jsonData.id).to.eql(expectedId);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "name": "3. GET User by ID",
+      "request": {
+        "header": [],
+        "method": "GET",
+        "url": {
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "{{userId}}"
+          ],
+          "raw": "{{baseUrl}}/users/{{userId}}"
+        }
+      },
+      "response": []
+    },
+    {
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус відповіді 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Ім'я та статус користувача оновлено\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.name).to.eql(\"Максим Максименко (Updated)\");",
+              "    pm.expect(jsonData.status).to.eql(\"inactive\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "name": "4. PATCH Update User",
+      "request": {
+        "body": {
+          "mode": "raw",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "raw": "{\r\n  \"name\": \"Максим Максименко (Updated)\",\r\n  \"status\": \"inactive\"\r\n}"
+        },
+        "header": [],
+        "method": "PATCH",
+        "url": {
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "{{userId}}"
+          ],
+          "raw": "{{baseUrl}}/users/{{userId}}"
+        }
+      },
+      "response": []
+    },
+    {
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус відповіді 204 No Content\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "name": "5. DELETE User",
+      "request": {
+        "header": [],
+        "method": "DELETE",
+        "url": {
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "{{userId}}"
+          ],
+          "raw": "{{baseUrl}}/users/{{userId}}"
+        }
+      },
+      "response": []
+    },
+    {
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус відповіді 404 Not Found після видалення\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Повідомлення про відсутність ресурсу\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.eql(\"Resource not found\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "name": "6. GET Deleted User (404 Check)",
+      "request": {
+        "header": [],
+        "method": "GET",
+        "url": {
+          "host": [
+            "GET {{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "{{userId}}"
+          ],
+          "raw": "GET {{baseUrl}}/users/{{userId}}"
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "[https://gorest.co.in/public/v2](https://gorest.co.in/public/v2)"
+    },
+    {
+      "key": "userId",
+      "value": ""
+    }
+  ]
+}
